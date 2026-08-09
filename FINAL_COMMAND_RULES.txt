@@ -1,0 +1,4 @@
+AncientRelics final command rule
+All /relic commands are OP-only via the root ancientrelics.admin permission.
+This includes info, list, owner, help, start, stop, and admin subcommands.
+Relic abilities themselves remain available to legitimate relic owners and do not require OP.

@@ -1,0 +1,12 @@
+AncientRelics final patch
+
+- Earth +2 hearts uses a unique attribute modifier, preventing stacking.
+- Removing/deactivating Earth removes that exact modifier.
+- AbilityManager reconciles active/inactive relic state periodically.
+- /relic stop clears online owners, removes physical relic copies, cancels relic timers,
+  clears relic states, and saves the reset.
+- OP-only /relic command restriction remains.
+- Previous source/features are preserved.
+
+Build note: Maven is not installed in this execution environment, so local compilation was
+not run. Use the repository's GitHub Actions Maven workflow as the authoritative build check.

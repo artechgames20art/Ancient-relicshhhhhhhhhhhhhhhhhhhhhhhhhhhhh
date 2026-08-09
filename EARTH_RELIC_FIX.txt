@@ -1,0 +1,20 @@
+AncientRelics Earth Relic fix
+
+Problem:
+- AbilityManager was activating relic abilities based only on ownership + item location.
+- It never checked whether /relic start had been executed.
+- EarthAbility adds max health, so an owned Earth Relic could give extra hearts before the season started.
+- Persisted player attributes could also keep the health modifier after a restart.
+
+Fix:
+1. Added SeasonManager.isStarted().
+2. AbilityManager now activates/ticks powers only when the season is started.
+3. RelicManager.bind() no longer activates powers before the season starts.
+4. RelicManager.restoreAfterNonPlayerDeath() respects the season gate.
+5. PlayerJoinQuitListener explicitly calls onUnbind() when the season is stopped, removing old Earth health/knockback modifiers.
+6. Once /relic start is used, an owned relic in the active inventory can activate normally.
+
+Expected behavior:
+- Before /relic start: normal 10 hearts (20 HP); Earth powers OFF.
+- After /relic start: Earth Relic powers activate when its relic item is in the active inventory/offhand.
+- /relic stop: Earth powers are removed.

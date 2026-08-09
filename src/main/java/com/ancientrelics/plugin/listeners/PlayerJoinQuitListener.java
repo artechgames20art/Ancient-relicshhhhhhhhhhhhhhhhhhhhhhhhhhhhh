@@ -1,0 +1,43 @@
+package com.ancientrelics.plugin.listeners;
+
+import com.ancientrelics.plugin.AncientRelicsPlugin;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+/**
+ * Ensures a PlayerData record exists on join and reapplies relic ability effects only when the season is active.
+ */
+public class PlayerJoinQuitListener implements Listener {
+
+    private final AncientRelicsPlugin plugin;
+
+    public PlayerJoinQuitListener(AncientRelicsPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        var player = event.getPlayer();
+        plugin.getRelicManager().getOrCreatePlayerData(player.getUniqueId());
+        plugin.getRelicManager().normalizeOwnedRelic(player);
+        plugin.getRelicManager().getOwnedRelic(player)
+                .ifPresent(relic -> {
+                    if (plugin.getSeasonManager().isStarted()
+                            && plugin.getRelicManager().isPowerActive(player)) {
+                        relic.getAbility().onBind(player);
+                    } else {
+                        // Clean up any old persisted modifiers from a previous season.
+                        relic.getAbility().onUnbind(player);
+                    }
+                });
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        // Persistent effects (potion effects marked ambient/infinite) remain
+        // applied via saved player data; nothing to unbind on quit since the
+        // player keeps ownership while offline.
+    }
+}
